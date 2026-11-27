@@ -18,8 +18,10 @@ class WarframeMarket():
     
         item_name = str(item_name).replace(" ", "_")
         url = f"{self.link}/orders/item/{item_name}".lower()
-    
-        response = rq.get(url)
+        headers = {'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/75.0.3770.142 Safari/537.36', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive'}
+
+        response = rq.get(url,headers=headers)
+
         response.raise_for_status()
     
         try:
