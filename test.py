@@ -2,6 +2,8 @@ import requests
 import json
 import os 
 
+all_items = {}
+
 
 def check_data_folder_exists():
     if 'dump' not in os.listdir():
@@ -24,14 +26,7 @@ def get_all_data():
             obj = json.loads(cleaned)
             json.dump(obj, file, indent=4)
 
-all_items = {}
-with open('dump/Arcanes.json','r') as file:
-    arcanes= json.load(file)
-    print(arcanes[0]['drops'])
-
-
-# TODO: Create a query for each item_type. Then combine them all into 1 main dictionary for easier search later. 
-def query_arcanes():
+def get_arcanes():
     found_data = {}
 
     with open('dump/Arcanes.json', 'r') as file:
@@ -56,17 +51,116 @@ def query_arcanes():
 
     return found_data
 
+def get_mods():
+    found_data = {}
+    missing ='item not found'
 
-def download_image(Category,itemName):
-    pass 
+    with open('dump/Mods.json','r') as file:
+        mods = json.load(file)
+
+    for mod in mods:
+        name = mod['name']
+        found_data.setdefault(name,{
+            'type':mod.get('type',missing),
+            'category':mod.get('category', missing),
+            'drops':[],
+            'tradable':mod.get('tradable',False),
+            'wikiaUrl':mod.get('wikiaUrl',missing),
+            'introduced':mod.get('introduced'),
+            'isPrime': mod.get('isPrimed',False),
+            
+        })
+
+        found_data[name]['drops'].extend(mod.get('drops',[]))
+
+    return found_data
+    
+def get_warframes():
+    found_data = {}
+    missing ='item not found'
+
+    with open('dump/Warframes.json','r') as file:
+        frames = json.load(file)
+
+    for frame in frames:
+        name = frame['name']
+        try:
+            drops = query_components(name)
+        except:
+            drops = []
+
+        found_data.setdefault(name,{
+            'description':frame.get('description',missing),
+            'health':frame.get('health',missing),
+            'shield':frame.get('shield',missing),
+            'armor':frame.get('armor',missing),
+            'masteryreq':frame.get('masteryReq',missing),
+            'drops' : drops
+
+            
+        })
+
+    #     found_data[name]['drops'].extend(mod.get('drops',[]))
+    return found_data
+
+def query_warframe_components(item_name):
+
+    search_term = item_name.strip().lower()
+
+
+    with open('dump/Components.json', 'r') as file:
+        context = json.load(file)
+
+    results = {}
+
+    for item in context:
+
+        # Search multiple fields
+        searchable_fields = [
+            item.get('uniqueName', ''),
+            item.get('name', ''),
+            item.get('description', '')
+        ]
+
+        # Check if search term matches any field
+        matched = any(
+            search_term in str(field).lower()
+            for field in searchable_fields
+        )
+
+        if not matched:
+            continue
+
+        component_name = item.get('name', 'Unknown')
+
+        results.setdefault(component_name, {
+            'name': item.get('name'),
+            'uniqueName': component_name,
+            'primeSellingPrice': item.get('primeSellingPrice'),
+            'drops': []
+        })
+
+        # Collect all drop information
+        for drop in item.get('drops', []):
+
+            results[component_name]['drops'].append({
+                'type': drop.get('type'),
+                'location': drop.get('location'),
+                'chance': drop.get('chance'),
+                'rarity': drop.get('rarity'),
+                'uniqueName': drop.get('uniqueName')
+            })
+
+    return results
+
+def query_warframes(warframe):
+    frames = get_warframes()
+    print(frames[warframe])
 
 
 
-# MAIN 
-# dict_keys(['uniqueName', 'name', 'codexSecret',
-#          'rarity', 'levelStats', 'type', 'imageName',
-#            'category', 'drops', 'tradable', 'wikiAvailable',
-#              'wikiaThumbnail', 'wikiaUrl', 'introduced', 'releaseDate', 'masterable'])
 
-# DROPS
-# dict_keys(['location', 'type', 'chance', 'rarity'])
+
+
+
+data = query_warframes('Ash Prime')

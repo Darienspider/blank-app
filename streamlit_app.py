@@ -29,7 +29,7 @@ add_selectbox = st.sidebar.selectbox(
     key='appSelection'
 )
 app_chosen = st.session_state['appSelection']
-
+print(app_chosen)
 def graphVisual(table_title, data):
 
     # Graph visual
@@ -128,61 +128,63 @@ def generateMarketContainer(item_name):
 def getRivenData(item_name):
     st.write('Pending at this time ')
     
-def acquisitionData(item_name):
+
+def acquisitionData():
+
     api = WarframeAcquisition()
-    api.queryItems(item_name)
-    api.getCategories()
-    add_buttons = st.radio('Choose Item Type',
-                           options=[i for i in api.categories],
-                           key = 'AcquisitionSectionToParse'
+    category = st.radio(
+        "Select your favorite programming language:",
+        ("Warframe", "Mods", "Arcanes","Weapons [Pending]"),
+        index=0  # Default selection (optional)
+        )
+    if category == "Warframe":
 
-    )
-    api.parse_data(section=st.session_state['AcquisitionSectionToParse'])
-    api.getSubsections(section=st.session_state['AcquisitionSectionToParse'])
-    for i in api.subsections:
-        subsection = st.session_state['AcquisitionSectionToParse']
-        if api.extracted:
-            doubleWords = {
-                'Imagename': 'Image Name',
-                'Isprime': 'Primed',
-                'Levelstats': 'Stats',
-                'Fusionlimit': 'Fusion Limit',
-                'Releasedate': 'Release Date',
-                'Wikiaurl': 'Wiki Link',
-                'Passivedescription': 'Passive Ability Description',
-                'Masteryreq': 'Mastery Requirement',
-                'Buildprice': 'Build Price',
-                'Buildquantity': 'Build Quantity',
-                'Productcategory': 'Product Category',
-                'Skipbuildtimeprice': 'Skip Build Time Price',
-                'Sprintspeed': 'Sprint Speed',
-                'Consumeonbuild': 'Consume On Build',
-                'Showininventory': 'Show in Inventory'
-            }
-            # convert buildtime to something more readable
-            if str(i).lower() == 'buildtime':
-                build_Value = (api.extracted[0][i])
-                days, seconds = divmod(build_Value, 86400) 
-                hours, seconds = divmod(build_Value, 3600)
-                minutes, seconds = divmod(build_Value, 60)
-                st.write(f"{days} days, {hours} hours, {minutes} minutes, {seconds} seconds")
+        frames = api.get_warframes()
 
-        
-            elif str(i).lower() == 'wikiathumbnail':
-                # st.image()pass
-                st.header('Thumbnail')
-                image_url = str(api.extracted[0][i])+'.jpg'
-                image_path = api.download_image(image_url, item_name)
-                st.image(str(image_path))
-            
-            # using dictionary and list comprehension to lessen the number of elif statements required to update headers
-            elif (str(i).lower() in [str(x).lower() for x in doubleWords.keys()]):
-                st.header(doubleWords[(str(i).capitalize())])
-                st.write(api.extracted[0][i])
+        selected_option = st.selectbox(
+            "Search for a Warframe",
+            options=list(frames.keys()),
+            index=None,
+            placeholder="Start typing a Warframe name...",
+            key="warframe_selection"
+        )
 
-            else:
-                st.header(str(i).capitalize())
-                st.write(api.extracted[0][i])
+        if selected_option:
+
+            # Retrieve acquisition information
+            results = api.query_warframes(selected_option)
+            st.header('Description')
+            st.write(results['description'])
+
+            st.header('Health')
+            st.write(results['health'])
+
+            st.header('Armor')
+            st.write(results['armor'])
+
+            st.header('Shield')
+            st.write(results['shield'])
+
+            st.header('Mastery Requirement')
+            st.write(results['masteryreq'])
+
+            st.header('How to get!')
+
+            drops = st.expander("Drops")
+            with drops:
+                st.json(results['drops'], expanded=1)
+            # st.json(results[])
+
+    elif category == "Weapons":
+        st.write("Weapons")
+
+    elif category == "Arcanes":
+        st.write("Arcanes")
+
+    elif category == "Mods":
+        st.write("Mods")
+
+
 
 def gatherNews():
     api = WarframeNews()
@@ -243,13 +245,7 @@ if app_chosen =='Warframe Acquisition':
     st.write('This will be a wiki page personally designed by me. It will allow users to dynamically populate this page with content from whatever item')
     api = WarframeAcquisition()
     with st.container():
-        st.text_input("Insert Item Name: ", placeholder="Item Name here",key='WarfraneAcquisitionInput')
-        item_name = str(st.session_state['WarfraneAcquisitionInput']).lower()
-        item_name = str(item_name).replace("'",'’')
-        if item_name:
-            acquisitionData(item_name)
-        else:
-            pass            
+        acquisitionData()
 
 # WARFRAME MARKET SECTION
 if app_chosen =='Warframe Riven Market':
