@@ -183,7 +183,6 @@ class WarframeAcquisition():
 
             # Search multiple fields
             searchable_fields = [
-                item.get('uniqueName', ''),
                 item.get('name', ''),
                 item.get('description', '')
             ]

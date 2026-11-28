@@ -170,9 +170,22 @@ def acquisitionData():
 
             st.header('How to get!')
 
-            drops = st.expander("Drops")
-            with drops:
-                st.json(results['drops'], expanded=1)
+            with st.expander("Drops", expanded=False):
+
+                sorted_drops = {}
+
+                for component, data in results['drops'].items():
+
+                    sorted_drops[component] = {
+                        **data,
+                        'drops': sorted(
+                            data['drops'],
+                            key=lambda x: x['chance'],
+                            reverse=True
+                        )
+                    }
+
+                st.json(sorted_drops, expanded=1)
             # st.json(results[])
 
     elif category == "Weapons":
@@ -220,12 +233,22 @@ if app_chosen =='Warframe News':
 
 # WARFRAME MARKET SECTION
 if app_chosen =='Warframe Market':
+
+
     st.title("Warframe Market")
     st.write("This screen allows users to dynamically scan warframes market for pricing based on data entered in Item name field below: ")
     st.write("If you do not see a button after entering an item name, hit the enter key on your keyboard :smile: ")
     api = WarframeMarket()
     with st.container():
-        st.text_input("Insert Item Name: ", placeholder="Item Name here",key='warframeMarketInput')
+        
+        selected_option = st.selectbox(
+        "Search for a Warframe",
+        options=list(WarframeAcquisition().get_warframes().keys()),
+        index=None,
+        placeholder="Start typing a Warframe name...",
+        key="warframeMarketInput"
+        )
+
         item_name = str(st.session_state['warframeMarketInput']).lower()
         item_name = str(item_name).replace("'",'’')
         if item_name:
