@@ -104,14 +104,18 @@ class WarframeAcquisition():
 
         for frame in frames:
             name = frame['name']
-
+            if 'prime' in str(name).lower():
+                tradable = True
+            else:
+                tradable = False
             found_data.setdefault(name,{
                 'description':frame.get('description',missing),
                 'health':frame.get('health',missing),
                 'shield':frame.get('shield',missing),
                 'armor':frame.get('armor',missing),
                 'masteryreq':frame.get('masteryReq',missing),
-                'drops' : self.query_warframe_components(name)
+                'drops' : self.query_warframe_components(name),
+                "tradable": tradable
 
                 
             })
@@ -183,7 +187,6 @@ class WarframeAcquisition():
 
             # Search multiple fields
             searchable_fields = [
-                item.get('uniqueName', ''),
                 item.get('name', ''),
                 item.get('description', '')
             ]
