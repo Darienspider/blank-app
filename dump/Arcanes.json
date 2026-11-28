@@ -9587,7 +9587,7 @@
         "uniqueName": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/ArmorOnMeleeKill",
         "name": "Melee Fortification",
         "codexSecret": true,
-        "rarity": "Common",
+        "rarity": "Uncommon",
         "levelStats": [
             {
                 "stats": [
@@ -9743,7 +9743,7 @@
         "uniqueName": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/MeleeDamageForActiveShields",
         "name": "Melee Retaliation",
         "codexSecret": true,
-        "rarity": "Common",
+        "rarity": "Uncommon",
         "levelStats": [
             {
                 "stats": [
