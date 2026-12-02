@@ -238,6 +238,12 @@ if app_chosen =='Warframe Market':
     st.title("Warframe Market")
     st.write("This screen allows users to dynamically scan warframes market for pricing based on data entered in Item name field below: ")
     st.write("If you do not see a button after entering an item name, hit the enter key on your keyboard :smile: ")
+    genre = st.radio(
+                    "Choose the item type:",
+                    ["Warframe", "Mod"],
+                    captions=["Choose an item to search "]
+                    )
+    
     api = WarframeMarket()
     with st.container():
         acquisition = WarframeAcquisition()
@@ -252,14 +258,15 @@ if app_chosen =='Warframe Market':
                 tradable_frames.append(str(frame))
 
 
-
-        selected_option = st.selectbox(
-        "Search for a Warframe",
-        options=list(tradable_frames),
-        index=None,
-        placeholder="Start typing a Warframe name...",
-        key="warframeMarketInput"
-        )
+        if genre == 'Warframe'
+            selected_option = st.selectbox(
+            "Search for a Warframe",
+            options=list(tradable_frames),
+            index=None,
+            placeholder="Start typing a Warframe name...",
+            key="warframeMarketInput"
+            )
+        
 
         item_name = str(st.session_state['warframeMarketInput']).lower()
         item_name = str(item_name).replace("'",'’')
@@ -285,6 +292,7 @@ if app_chosen =='Warframe Acquisition':
 # WARFRAME MARKET SECTION
 if app_chosen =='Warframe Riven Market':
     st.title("Warframe Riven Market")
+    st.write('Test')
     st.write("This screen allows users to dynamically scan warframes riven market for pricing based on data entered in the past week for the Item name in the field below: ")
     st.write("If you do not see a button after entering an item name, hit the enter key on your keyboard :smile: ")
     api = WarframeMarket()
