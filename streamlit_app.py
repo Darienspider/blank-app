@@ -245,21 +245,27 @@ if app_chosen =='Warframe Market':
         all_frames = acquisition.warframes.keys()
         
         tradable_frames = []
+        print(acquisition.warframes['Ash'].keys())
 
         for frame in all_frames:
-            if acquisition.warframes[frame]['tradable']:  
+            if acquisition.warframes[frame]['tradable'] and 'prime' in str(acquisition.warframes[frame]).lower():  
                 tradable_frames.append(str(frame))
 
+        print(tradable_frames)
 
+        genre_list =  st.radio("Pick one:", ["Warframes", "Mods", "Arcanes", 'Weapons'], index=0, key='genre_selection')
 
-        selected_option = st.selectbox(
-        "Search for a Warframe",
-        options=list(tradable_frames),
-        index=None,
-        placeholder="Start typing a Warframe name...",
-        key="warframeMarketInput"
-        )
-
+        if genre_list == "Warframes":
+            selected_option = st.selectbox(
+            "Search for a Warframe",
+            options=list(tradable_frames),
+            index=None,
+            placeholder="Start typing a Warframe name...",
+            key="warframeMarketInput"
+            )
+        else:
+            selected_option = st.text_input("Insert Item Name: ", placeholder="Item Name here",key='warframeMarketInput')
+            
         item_name = str(st.session_state['warframeMarketInput']).lower()
         item_name = str(item_name).replace("'",'’')
         if item_name:
