@@ -7,6 +7,7 @@ import requests
 import os 
 class WarframeAcquisition():
     all_items = {}
+    mods = {}
 
     def __str__(self):
         return "Warframe Acquisition"
@@ -226,11 +227,27 @@ class WarframeAcquisition():
 
 
     def query_warframes(self, warframe):
+        self.get_warframes()  # Ensure warframes data is loaded
         return self.warframes[warframe]
 
 
-    def query_mods(mod_name):
-        pass
+    def get_mods(self):
+        found_data = {}
+        missing ='item not found'
+
+        with open('dump/Mods.json','r') as file:
+            mods = json.load(file)
+            file.close()
+
+        for mod in mods:
+            if mod.get('tradable'):
+                found_data.setdefault(mod.get('name'),{
+                    'tradable': mod.get('tradable',False),
+                    'primed': mod.get('isPrimed'),
+                    'drops': mod.get('drops'),
+                    'wiki': mod.get('wikiaUrl'),
+                    'released': mod.get('releaseDate')
+                    })
 
 
 
@@ -238,9 +255,4 @@ class WarframeAcquisition():
         
 if __name__ == "__main__":
     access = WarframeAcquisition()
-    access.queryItems('Wisp Prime')
-    (access.parse_data('warframes'))
-    access.getSubsections('warframes')
-    print(access.subsections)
-    (access.download_image)
-    print(access.__str__())
+    access.get_mods()
