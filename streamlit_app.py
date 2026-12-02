@@ -266,6 +266,8 @@ if app_chosen =='Warframe Market':
             placeholder="Start typing a Warframe name...",
             key="warframeMarketInput"
             )
+        else:
+            st.text_input(f"Search for {genre}", value="", max_chars=None, key="warframeMarketInput", type="default")
         
 
         item_name = str(st.session_state['warframeMarketInput']).lower()
