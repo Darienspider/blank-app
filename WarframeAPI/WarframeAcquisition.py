@@ -5,14 +5,22 @@ import os
 import string
 import requests
 import os 
+import requests
+import os 
 class WarframeAcquisition():
     all_items = {}
+<<<<<<< HEAD
     mods = {}
+=======
+    all_items = {}
+>>>>>>> refs/remotes/origin/main
 
     def __str__(self):
         return "Warframe Acquisition"
     
     def __init__(self):
+        self.get_all_data()
+
         self.get_all_data()
 
         pass

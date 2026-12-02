@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 #SCRATCHPAD
 from WarframeAPI.WarframeAcquisition import WarframeAcquisition
 
@@ -16,3 +17,6 @@ for frame in all_frames:
 print(tradable_frames)
 
 
+=======
+#SCRATCHPAD
+>>>>>>> refs/remotes/origin/main
