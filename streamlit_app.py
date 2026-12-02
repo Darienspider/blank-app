@@ -258,7 +258,7 @@ if app_chosen =='Warframe Market':
                 tradable_frames.append(str(frame))
 
 
-        if genre == 'Warframe'
+        if genre == 'Warframe':
             selected_option = st.selectbox(
             "Search for a Warframe",
             options=list(tradable_frames),
