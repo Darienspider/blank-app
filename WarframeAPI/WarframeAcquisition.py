@@ -9,11 +9,6 @@ import requests
 import os 
 class WarframeAcquisition():
     all_items = {}
-<<<<<<< HEAD
-    mods = {}
-=======
-    all_items = {}
->>>>>>> refs/remotes/origin/main
 
     def __str__(self):
         return "Warframe Acquisition"

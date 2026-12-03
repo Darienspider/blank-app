@@ -186,7 +186,7 @@ def gatherNews():
             pass
         st.write('-----------------------------------')
 
-st.set_page_config(page_title='WebServer')
+st.set_page_config(page_title='WebServer', layout='wide', initial_sidebar_state='expanded')
 st.title("Warframe Intelligence")
 
 scanner = WarframeAcquisition()
@@ -223,11 +223,27 @@ elif item_type == "Weapons [Pending]":
     
 
 if item_name:
-    col1, col2 = st.columns(2,gap="large")
-    with col1:
+    marketComponent, acquisitionComponent = st.columns(2,gap="large",width=10000000)
+    with marketComponent:
         st.header(f"Market Data for {item_name}")
-        generateMarketContainer(item_name)
 
-    with col2:
+        if item_type == "Warframe":
+            
+            with st.expander("Full Set", expanded=False):
+                generateMarketContainer(item_name)
+
+            with st.expander("Neuroptics", expanded=False):
+                generateMarketContainer(f'{str(item_name)} Neuroptics')
+
+
+            with st.expander("Chassis", expanded=False):
+                generateMarketContainer(f'{str(item_name)} Chassis')
+
+            with st.expander("Systems", expanded=False):
+                generateMarketContainer(f'{str(item_name)} Systems')
+
+
+
+    with acquisitionComponent:
         st.header(f"Acquisition Data for {item_name}")
         acquisitionData(item_name, item_type)
