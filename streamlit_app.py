@@ -172,18 +172,18 @@ def acquisitionData(item_name, item_type):
         st.write(item['isPrime'])
         
         with st.expander("Drops", expanded=False):
-            sorted_drops = {}
-            for component, data in item['drops'].items():
-                sorted_drops[component] = {
-                        **data,
-                        'drops': sorted(
-                            data['drops'],
-                            key=lambda x: x['chance'],
-                            reverse=True
-                        )
-                    }
 
-                st.json(sorted_drops, expanded=1)
+            sorted_drops = sorted(
+                item['drops'],
+                key=lambda x: float(x['chance']),
+                reverse=True
+            )
+
+            st.dataframe(
+                sorted_drops,
+                width='stretch',
+                hide_index=True
+            )
 
 
     elif item_type == "Arcanes":

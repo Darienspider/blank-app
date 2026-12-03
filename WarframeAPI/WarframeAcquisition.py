@@ -354,4 +354,7 @@ if __name__ == "__main__":
     access = WarframeAcquisition()
     # access.get_weapons()
     data = access.query_weapons("Soma Prime")
-    print(data['drops'])
+    for component, drops in data['drops'].items():
+        print(f"Component: {component}")
+        for drop in drops:
+            print(f"  - {drop['type']}: {drop['chance']}%")
