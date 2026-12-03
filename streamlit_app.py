@@ -246,4 +246,8 @@ if item_name:
 
     with acquisitionComponent:
         st.header(f"Acquisition Data for {item_name}")
+        
         acquisitionData(item_name, item_type)
+
+        #TODO:show image from acquisition
+
