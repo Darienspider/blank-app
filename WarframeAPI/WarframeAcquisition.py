@@ -15,11 +15,7 @@ class WarframeAcquisition():
     
     def __init__(self):
         self.get_all_data()
-
-        self.get_all_data()
-
         pass
-
 
     def check_data_folder_exists(self):
         if 'dump' not in os.listdir():
@@ -38,6 +34,7 @@ class WarframeAcquisition():
 
         for index,item in enumerate(item_types):
             url = f"https://raw.githubusercontent.com/WFCD/warframe-items/master/data/json/{item}.json"
+            
             query = requests.get(url)
             context = query.content
 
@@ -119,7 +116,9 @@ class WarframeAcquisition():
                 'armor':frame.get('armor',missing),
                 'masteryreq':frame.get('masteryReq',missing),
                 'drops' : self.query_warframe_components(name),
-                "tradable": tradable
+                "tradable": tradable,
+                'image': frame.get('imageName')
+
 
                 
             })
@@ -227,6 +226,101 @@ class WarframeAcquisition():
 
         return results
 
+    def get_weapons(self):
+        found_data = {}
+        missing ='item not found'
+
+        with open('dump/Primary.json','r') as file:
+            primary = json.load(file)
+            self.primarys= self.create_weapon_data(primary, 'Primary')
+
+        with open('dump/Secondary.json','r') as file:
+            secondary = json.load(file)
+            self.secondarys = self.create_weapon_data(secondary, 'Secondary')
+
+        with open('dump/Melee.json','r') as file:
+            melee = json.load(file)
+            self.melees=self.create_weapon_data(melee, 'Melee')
+
+        self.weapons = {**self.primarys, **self.secondarys, **self.melees}
+        return self.weapons
+
+
+    def create_weapon_data(self,listed_items, weapon_type):
+        found_data = {}
+        missing = "Not Available"
+        for weapon in listed_items:
+            name = weapon['name']
+            found_data.setdefault(name,{
+                    'type':weapon.get('type',missing),
+                    'category':weapon.get('category', missing),
+                    'drops':[],
+                    'tradable':weapon.get('tradable',False),
+                    'wikiaUrl':weapon.get('wikiaUrl',missing),
+                    'introduced':weapon.get('introduced'),
+                    'isPrime': weapon.get('isPrimed',False),
+                    'vaulted': weapon.get('vaulted',False),
+                    'image': weapon.get('imageName',missing),
+                    'released': weapon.get('releaseDate',missing),
+                    'slot': weapon_type
+                })
+
+            if len(weapon.get('drops', [])) < 1:
+
+                components = self.query_weapon_components(name)
+
+                for component_name, data in components.items():
+
+                    for drop in data['drops']:
+
+                        found_data[name]['drops'].append({
+                            'component': component_name,
+                            **drop
+                        })
+
+            else:
+                found_data[name]['drops'].extend(weapon.get('drops', []))
+        return found_data
+    
+    def query_weapon_components(self, item_name):
+
+        search_term = item_name.strip().lower()
+
+        with open('dump/Components.json', 'r') as file:
+            context = json.load(file)
+
+        results = {}
+
+        for item in context:
+
+            component_name = item.get('name', 'Unknown')
+
+            for drop in item.get('drops', []):
+
+                drop_type = drop.get('type', '').lower()
+
+                # Check whether this drop belongs to the requested weapon
+                if drop_type.startswith(search_term + ' '):
+
+                    results.setdefault(component_name, {
+                        'name': component_name,
+                        'drops': []
+                    })
+
+                    results[component_name]['drops'].append({
+                        'type': drop.get('type'),
+                        'location': drop.get('location'),
+                        'chance': drop.get('chance'),
+                        'rarity': drop.get('rarity'),
+                        'uniqueName': drop.get('uniqueName')
+                    })
+
+        return results
+
+
+    def query_weapons(self, item_name):
+        self.get_weapons()  # Ensure weapons data is loaded
+        return self.weapons[item_name]
 
 
     def query_warframes(self, warframe):
@@ -258,4 +352,6 @@ class WarframeAcquisition():
         
 if __name__ == "__main__":
     access = WarframeAcquisition()
-    access.get_mods()
+    # access.get_weapons()
+    data = access.query_weapons("Soma Prime")
+    print(data['drops'])

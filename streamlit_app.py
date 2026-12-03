@@ -15,6 +15,8 @@ from dateutil.relativedelta import relativedelta
 
 today = datetime.today().date()
 time_stopper = today - relativedelta(months=1)
+Scanner = WarframeAcquisition()
+Market = WarframeMarket()
 
 
 def graphVisual(table_title, data):
@@ -39,14 +41,13 @@ def graphVisual(table_title, data):
             
 def generateMarketContainer(item_name):
     """ Populates the container for the Warframe Market """
-    api = WarframeMarket()
     if str(item_name).split()[-1].lower()== 'chassis' or str(item_name).split()[-1].lower()== 'systems' or str(item_name).split()[-1].lower()== 'neuroptics':
         item_name = item_name.strip() +' blueprint' #this fixes the need to add blueprint everytime
     
-    extraction =api.getOrders(item_name=item_name)
+    extraction =Market.getOrders(item_name=item_name)
     if extraction:
         #################### SELL ORDERS ####################
-        df = pd.DataFrame(api.sell_orders)
+        df = pd.DataFrame(Market.sell_orders)
         df["status"] = df["user"].apply(lambda u: u["status"])
         df = df[df['createdAt'] >= str(time_stopper)] #cuttoff to only show details of previous year forward
         # Convert 'createdAt' to datetime
@@ -79,7 +80,7 @@ def generateMarketContainer(item_name):
 
         #################### BUY ORDERS ####################
    
-        buying_df = pd.DataFrame(api.buy_orders)
+        buying_df = pd.DataFrame(Market.buy_orders)
         buying_df["status"] = buying_df["user"].apply(lambda u: u["status"])
 
         buying_df = buying_df[buying_df['createdAt'] >= str(time_stopper)] #cuttoff to only show details of previous year forward
@@ -117,12 +118,13 @@ def getRivenData(item_name):
     
 def acquisitionData(item_name, item_type):
 
-    api = WarframeAcquisition()
+    
     if item_type == "Warframe":
         # Retrieve acquisition information
-        results = api.query_warframes(item_name)
+        results = Scanner.query_warframes(item_name)
         st.header('Description')
         st.write(results['description'])
+        st.image(f"https://raw.githubusercontent.com/WFCD/warframe-items/master/data/img/{results['image']}", width=300)
 
         st.header('Health')
         st.write(results['health'])
@@ -152,13 +154,42 @@ def acquisitionData(item_name, item_type):
 
                 st.json(sorted_drops, expanded=1)
 
-    elif category == "Weapons":
-        st.write("Weapons")
+    elif item_type == "Weapons":
+        item = Scanner.query_weapons(item_name)
+        st.image(f"https://raw.githubusercontent.com/WFCD/warframe-items/master/data/img/{item['image']}", width=300)
 
-    elif category == "Arcanes":
+        st.header('Category')
+        st.write(item['category'])
+        st.header('Tradable')
+        st.write(item['tradable'])
+        st.header('Wiki Link')
+        st.write(item['wikiaUrl'])
+
+        st.header('Introduced')
+        st.write(item['introduced'])
+
+        st.header('Is it Primed')
+        st.write(item['isPrime'])
+        
+        with st.expander("Drops", expanded=False):
+            sorted_drops = {}
+            for component, data in item['drops'].items():
+                sorted_drops[component] = {
+                        **data,
+                        'drops': sorted(
+                            data['drops'],
+                            key=lambda x: x['chance'],
+                            reverse=True
+                        )
+                    }
+
+                st.json(sorted_drops, expanded=1)
+
+
+    elif item_type == "Arcanes":
         st.write("Arcanes")
 
-    elif category == "Mods":
+    elif item_type == "Mods":
         st.write("Mods")
 
 
@@ -189,15 +220,13 @@ def gatherNews():
 st.set_page_config(page_title='WebServer', layout='wide', initial_sidebar_state='expanded')
 st.title("Warframe Intelligence")
 
-scanner = WarframeAcquisition()
-
 item_type = st.radio(
     "Select the type of item you want to search for:",
-    ("Warframe", "Mods", "Arcanes", "Weapons [Pending]")
+    ("Warframe", "Mods", "Arcanes", "Weapons")
 )
 
 if item_type == "Warframe":
-    frames  = scanner.get_warframes().keys()
+    frames  = Scanner.get_warframes().keys()
     item_options = [i for i in frames if 'prime' in str(i).lower()]
       # Filter out None values
     item_name = st.selectbox(
@@ -208,7 +237,7 @@ if item_type == "Warframe":
 )
 
 elif item_type == "Mods":
-    item_options = scanner.get_mods().keys()
+    item_options = Scanner.get_mods().keys()
     item_name = st.selectbox(
     "Search for an item",
     options=item_options,
@@ -216,10 +245,20 @@ elif item_type == "Mods":
     placeholder="Search..."
 )
 elif item_type == "Arcanes":
-    acquisitionData()
     st.write('pending')
-elif item_type == "Weapons [Pending]":
+
+elif item_type == "Weapons":
+    item_options = [i for i in Scanner.get_weapons().keys()]
+    item_name = st.selectbox(
+    "Search for an item",
+    options=item_options,
+    index=None,
+    placeholder="Search..."
+)
+
+else:
     st.write('pending')
+    item_name = None
     
 
 if item_name:
@@ -230,24 +269,54 @@ if item_name:
         if item_type == "Warframe":
             
             with st.expander("Full Set", expanded=False):
-                generateMarketContainer(item_name)
+                try:
+                    generateMarketContainer(item_name)
+                except:
+                    st.write("Data not available for Full Set")
 
             with st.expander("Neuroptics", expanded=False):
-                generateMarketContainer(f'{str(item_name)} Neuroptics')
+                try:
+                    generateMarketContainer(f'{str(item_name)} Neuroptics')
+                except:
+                    st.write("Data not available for Neuroptics")
 
 
             with st.expander("Chassis", expanded=False):
-                generateMarketContainer(f'{str(item_name)} Chassis')
+                try:
+                    generateMarketContainer(f'{str(item_name)} Chassis')
+                except:
+                    st.write("Data not available for Chassis.")
 
             with st.expander("Systems", expanded=False):
-                generateMarketContainer(f'{str(item_name)} Systems')
+                try:
+                    generateMarketContainer(f'{str(item_name)} Systems')
+                except:
+                    st.write("Data not available for Systems.")
+        
+        if item_type == "Weapons":
+            try:
+                generateMarketContainer(item_name)
+            except:
+                st.write("Data not available for Weapons")
+
+        if item_type == "Mods":
+            try:
+                generateMarketContainer(item_name)
+            except:
+                st.write("Data not available for Mods")
+
+        if item_type == "Arcanes":
+            st.write('pending')
 
 
 
     with acquisitionComponent:
         st.header(f"Acquisition Data for {item_name}")
-        
-        acquisitionData(item_name, item_type)
+        if item_type == "Warframe":
+            acquisitionData(item_name, item_type)
+
+        if item_type == "Weapons":
+            acquisitionData(item_name, 'Weapons')
 
         #TODO:show image from acquisition
 
