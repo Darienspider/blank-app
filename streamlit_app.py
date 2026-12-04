@@ -218,6 +218,9 @@ def acquisitionData(item_name, item_type):
 
 
 def gatherNews():
+
+
+
     api = WarframeNews()
     data = api.getNews()
     for i in data.keys():
@@ -241,48 +244,87 @@ def gatherNews():
             pass
         st.write('-----------------------------------')
 
+@st.cache_data(ttl=3600) #optimization since it takes a while to load the data from the API
+def get_item_catalogs():
+    """Collect searchable items from the existing API datasets."""
+
+    catalogs = {
+        "Warframe": list(Scanner.get_warframes().keys()),
+        "Weapons": list(Scanner.get_weapons().keys()),
+        "Mods": list(Scanner.get_mods().keys()),
+        "Arcanes": []
+    }
+
+    # Only populate Arcanes if your API class supports it.
+    get_arcanes = getattr(Scanner, "get_arcanes", None)
+
+    if get_arcanes:
+        catalogs["Arcanes"] = list(get_arcanes().keys())
+
+    return catalogs
+
+def universal_search(query, category="All"):
+    """Search across all available item categories."""
+
+    catalogs = get_item_catalogs()
+    results = []
+
+    for item_type, items in catalogs.items():
+
+        # Apply category filter
+        if category != "All" and category != item_type:
+            continue
+
+        for item in items:
+
+            if query.lower() in str(item).lower():
+                results.append({
+                    "name": item,
+                    "type": item_type
+                })
+
+    return results
+
+
 st.set_page_config(page_title='WebServer', layout='wide', initial_sidebar_state='expanded')
 st.title("Warframe Intelligence")
 
-item_type = st.radio(
-    "Select the type of item you want to search for:",
-    ("Warframe", "Mods", "Arcanes", "Weapons")
+# UNIVERSAL SEARCH INTERFACE
+
+catalog_filter = st.selectbox(
+    "Filter by category",
+    ["All", "Warframe", "Weapons", "Mods", "Arcanes"]
 )
 
-if item_type == "Warframe":
-    frames  = Scanner.get_warframes().keys()
-    item_options = [i for i in frames if 'prime' in str(i).lower()]
-      # Filter out None values
-    item_name = st.selectbox(
-    "Search for an item",
-    options=item_options,
-    index=None,
-    placeholder="Search..."
+search_query = st.text_input(
+    "Search Warframe Database",
+    placeholder="Search Warframes, weapons, mods, arcanes..."
 )
 
-elif item_type == "Mods":
-    item_options = Scanner.get_mods().keys()
-    item_name = st.selectbox(
-    "Search for an item",
-    options=item_options,
-    index=None,
-    placeholder="Search..."
-)
-elif item_type == "Arcanes":
-    st.write('pending')
+item_name = None
+item_type = None
 
-elif item_type == "Weapons":
-    item_options = [i for i in Scanner.get_weapons().keys()]
-    item_name = st.selectbox(
-    "Search for an item",
-    options=item_options,
-    index=None,
-    placeholder="Search..."
-)
+if search_query:
 
-else:
-    st.write('pending')
-    item_name = None
+    search_results = universal_search(
+        search_query,
+        catalog_filter
+    )
+
+    if search_results:
+
+        selected_item = st.selectbox(
+            "Matching items",
+            options=search_results,
+            format_func=lambda x: f"{x['name']} ({x['type']})"
+        )
+
+        if selected_item:
+            item_name = selected_item["name"]
+            item_type = selected_item["type"]
+
+    else:
+        st.warning("No matching items found.")
     
 
 if item_name:
