@@ -205,18 +205,22 @@ def acquisitionData(item_name, item_type):
         st.header('Introduced')
         st.write(mod['introduced'])
         st.header('How to get!')
-        with st.expander("Drops", expanded=False):
-            sorted_drops = sorted(
-                mod['drops'],
-                key=lambda x: float(x['chance']),
-                reverse=True
-            )
+        if mod['drops'] == []:
+            st.write('No drop data available for this mod. Please see wiki link for more information.')
+            st.write(mod['wikiaUrl'])
+        else:
+            with st.expander("Drops", expanded=False):
+                sorted_drops = sorted(
+                    mod['drops'],
+                    key=lambda x: float(x['chance']),
+                    reverse=True
+                )
 
-            st.dataframe(
-                sorted_drops,
-                width='stretch',
-                hide_index=True
-            )
+                st.dataframe(
+                    sorted_drops,
+                    width='stretch',
+                    hide_index=True
+                )
 
 def gatherNews():
 
