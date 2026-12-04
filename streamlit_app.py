@@ -17,6 +17,7 @@ today = datetime.today().date()
 time_stopper = today - relativedelta(months=1)
 Scanner = WarframeAcquisition()
 Market = WarframeMarket()
+WikiImage = 'https://wiki.warframe.com/images/'
 
 
 def graphVisual(table_title, data):
@@ -190,7 +191,30 @@ def acquisitionData(item_name, item_type):
         st.write("Arcanes")
 
     elif item_type == "Mods":
-        st.write("Mods")
+        mod = Scanner.query_mods(item_name)
+        try:
+            st.image(f"https://wiki.warframe.com/images/{str(item_name).replace(' ','')}Mod.png")
+        except:
+            pass
+        st.header('Tradable')
+        st.write(mod['tradable']) 
+        st.header('Wiki Link')
+        st.write(mod['wiki'])
+        st.header('Released')
+        st.write(mod['released'])
+        st.header('How to get!')
+        with st.expander("Drops", expanded=False):
+            sorted_drops = sorted(
+                mod['drops'],
+                key=lambda x: float(x['chance']),
+                reverse=True
+            )
+
+            st.dataframe(
+                sorted_drops,
+                width='stretch',
+                hide_index=True
+            )
 
 
 def gatherNews():
@@ -308,8 +332,6 @@ if item_name:
         if item_type == "Arcanes":
             st.write('pending')
 
-
-
     with acquisitionComponent:
         st.header(f"Acquisition Data for {item_name}")
         if item_type == "Warframe":
@@ -317,6 +339,10 @@ if item_name:
 
         if item_type == "Weapons":
             acquisitionData(item_name, 'Weapons')
+        
+        if item_type == "Mods":
+            acquisitionData(item_name, 'Mods')
+
 
         #TODO:show image from acquisition
 

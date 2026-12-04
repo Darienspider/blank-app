@@ -343,10 +343,24 @@ class WarframeAcquisition():
                     'primed': mod.get('isPrimed'),
                     'drops': mod.get('drops'),
                     'wiki': mod.get('wikiaUrl'),
-                    'released': mod.get('releaseDate')
+                    'released': mod.get('releaseDate'),
+                    'image': mod.get('imageName', missing),
                     })
+        self.mods = found_data
+        return self.mods
 
+    def query_mods(self, mod_name):
+        self.get_mods()  # Ensure mods data is loaded
+        return self.mods[mod_name]
 
+    def wiki_image_scan(itemWikiUrl):
+        response = rq.get(itemWikiUrl)
+        soup = BeautifulSoup(response.content, 'html.parser')
+        image_tag = soup.find('img', class_='mw-file-element')
+        if image_tag:
+            return image_tag['src']
+        else:
+            return "Image not found"
 
 
         
@@ -354,7 +368,4 @@ if __name__ == "__main__":
     access = WarframeAcquisition()
     # access.get_weapons()
     data = access.query_weapons("Soma Prime")
-    for component, drops in data['drops'].items():
-        print(f"Component: {component}")
-        for drop in drops:
-            print(f"  - {drop['type']}: {drop['chance']}%")
+    print(access.get_mods())
