@@ -70,31 +70,7 @@ class WarframeAcquisition():
 
         return self.arcanes
 
-    def get_mods(self):
-        found_data = {}
-        missing ='item not found'
 
-        with open('dump/Mods.json','r') as file:
-            mods = json.load(file)
-
-        for mod in mods:
-            name = mod['name']
-            found_data.setdefault(name,{
-                'type':mod.get('type',missing),
-                'category':mod.get('category', missing),
-                'drops':[],
-                'tradable':mod.get('tradable',False),
-                'wikiaUrl':mod.get('wikiaUrl',missing),
-                'introduced':mod.get('introduced'),
-                'isPrime': mod.get('isPrimed',False),
-                
-            })
-
-            found_data[name]['drops'].extend(mod.get('drops',[]))
-        
-        self.mods = found_data
-
-        return self.mods
         
     def get_warframes(self):
         found_data = {}
@@ -327,27 +303,33 @@ class WarframeAcquisition():
         self.get_warframes()  # Ensure warframes data is loaded
         return self.warframes[warframe]
 
-
     def get_mods(self):
         found_data = {}
         missing ='item not found'
 
         with open('dump/Mods.json','r') as file:
             mods = json.load(file)
-            file.close()
 
         for mod in mods:
-            if mod.get('tradable'):
-                found_data.setdefault(mod.get('name'),{
-                    'tradable': mod.get('tradable',False),
-                    'primed': mod.get('isPrimed'),
-                    'drops': mod.get('drops'),
-                    'wiki': mod.get('wikiaUrl'),
-                    'released': mod.get('releaseDate'),
-                    'image': mod.get('imageName', missing),
-                    })
+            name = mod['name']
+
+            found_data.setdefault(name,{
+                'type':mod.get('type',missing),
+                'category':mod.get('category', missing),
+                'drops':[],
+                'tradable':mod.get('tradable',False),
+                'wikiaUrl':mod.get('wikiaUrl',missing),
+                'introduced':mod.get('introduced'),
+                'isPrime': mod.get('isPrimed',False),
+                
+            })
+
+            found_data[name]['drops'].extend(mod.get('drops',[]))
+        
         self.mods = found_data
+
         return self.mods
+
 
     def query_mods(self, mod_name):
         self.get_mods()  # Ensure mods data is loaded
@@ -367,5 +349,4 @@ class WarframeAcquisition():
 if __name__ == "__main__":
     access = WarframeAcquisition()
     # access.get_weapons()
-    data = access.query_weapons("Soma Prime")
-    print(access.get_mods())
+    data = access.get_mods()
