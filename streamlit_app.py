@@ -198,10 +198,12 @@ def acquisitionData(item_name, item_type):
             pass
         st.header('Tradable')
         st.write(mod['tradable']) 
+        st.header('Primed?')
+        st.write(mod['isPrime']) 
         st.header('Wiki Link')
-        st.write(mod['wiki'])
-        st.header('Released')
-        st.write(mod['released'])
+        st.write(mod['wikiaUrl'])
+        st.header('Introduced')
+        st.write(mod['introduced'])
         st.header('How to get!')
         with st.expander("Drops", expanded=False):
             sorted_drops = sorted(
@@ -215,7 +217,6 @@ def acquisitionData(item_name, item_type):
                 width='stretch',
                 hide_index=True
             )
-
 
 def gatherNews():
 
@@ -243,6 +244,8 @@ def gatherNews():
         except:
             pass
         st.write('-----------------------------------')
+
+
 
 @st.cache_data(ttl=3600) #optimization since it takes a while to load the data from the API
 def get_item_catalogs():
